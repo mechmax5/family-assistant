@@ -1,0 +1,94 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Settings — Family Assistant</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600;9..144,700&family=Manrope:wght@400;500;600;700&family=JetBrains+Mono:wght@500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/static/style.css">
+</head>
+<body class="service-body">
+  <div class="service-panel wide">
+    <div class="panel-screws"><span></span><span></span><span></span><span></span></div>
+    <div class="service-top">
+      <h1>Service Panel</h1>
+      <form method="post" action="/admin/logout"><button class="link-btn" type="submit">Log out</button></form>
+    </div>
+
+    {% if message %}<p class="form-success">{{ message }}</p>{% endif %}
+    {% if error %}<p class="form-error">{{ error }}</p>{% endif %}
+
+    <form method="post" action="/admin/save" class="admin-form">
+
+      <fieldset>
+        <legend>Identity</legend>
+        <label>Assistant name
+          <input type="text" name="assistant_name" value="{{ cfg.get('assistant_name','Nova') }}" maxlength="40">
+        </label>
+        <label>Family name <span class="hint">(used in the assistant's greeting/personality)</span>
+          <input type="text" name="family_name" value="{{ cfg.get('family_name','') }}" maxlength="40" placeholder="e.g. the Ramirez family">
+        </label>
+      </fieldset>
+
+      <fieldset>
+        <legend>OpenRouter</legend>
+        <label>API key
+          <input type="password" name="openrouter_api_key" placeholder="{{ 'sk-or-••••••••  (already set — leave blank to keep it)' if has_key else 'sk-or-...' }}">
+        </label>
+        <p class="hint">Get a free key at <a href="https://openrouter.ai/keys" target="_blank" rel="noopener">openrouter.ai/keys</a>.</p>
+
+        <label>Model
+          <select name="model" id="model-select">
+            {% for value, label in model_choices %}
+              <option value="{{ value }}" {% if (is_custom_model and value == 'custom') or (not is_custom_model and cfg.get('model') == value) %}selected{% endif %}>{{ label }}</option>
+            {% endfor %}
+          </select>
+        </label>
+        <label id="custom-model-wrap" class="{{ 'hidden' if not is_custom_model else '' }}">Custom model ID
+          <input type="text" name="custom_model" id="custom-model-input" placeholder="e.g. deepseek/deepseek-r1:free" value="{{ custom_model_value }}">
+        </label>
+        <p class="hint">Free-model availability on OpenRouter rotates. "Auto" self-adjusts; check
+          <a href="https://openrouter.ai/models" target="_blank" rel="noopener">openrouter.ai/models</a> (filter by Price: Free) if you want to pin a specific one.</p>
+      </fieldset>
+
+      <fieldset>
+        <legend>Personality <span class="hint">(advanced, optional)</span></legend>
+        <label>Custom system prompt <span class="hint">(leave blank to use the friendly default)</span>
+          <textarea name="system_prompt" rows="4" placeholder="You are...">{{ cfg.get('system_prompt','') }}</textarea>
+        </label>
+        <label class="checkbox-row">
+          <input type="checkbox" name="tts_enabled_default" {% if cfg.get('tts_enabled_default', True) %}checked{% endif %}>
+          Read replies aloud by default
+        </label>
+      </fieldset>
+
+      <fieldset>
+        <legend>Change admin password <span class="hint">(optional)</span></legend>
+        <label>Current password
+          <input type="password" name="current_password" autocomplete="off">
+        </label>
+        <label>New password
+          <input type="password" name="new_password" autocomplete="off">
+        </label>
+        <label>Confirm new password
+          <input type="password" name="confirm_password" autocomplete="off">
+        </label>
+      </fieldset>
+
+      <button type="submit" class="save-btn">Save settings</button>
+    </form>
+    <a class="back-link" href="/">← Back to the assistant</a>
+  </div>
+
+  <script>
+    const sel = document.getElementById('model-select');
+    const wrap = document.getElementById('custom-model-wrap');
+    function syncCustom() {
+      wrap.classList.toggle('hidden', sel.value !== 'custom');
+    }
+    sel.addEventListener('change', syncCustom);
+    syncCustom();
+  </script>
+</body>
+</html>

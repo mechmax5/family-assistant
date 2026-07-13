@@ -1,0 +1,77 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Family Assistant</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400;9..144,600;9..144,700&family=Manrope:wght@400;500;600;700&family=JetBrains+Mono:wght@500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/static/style.css">
+</head>
+<body>
+  <div class="console">
+    <header class="console-header">
+      <div class="header-left">
+        <span class="brass-dot"></span>
+        <h1 id="assistant-name">Family Assistant</h1>
+      </div>
+      <a href="/admin" class="gear-link" title="Settings" aria-label="Settings">⚙</a>
+    </header>
+
+    <div id="no-key-banner" class="banner hidden">
+      No OpenRouter API key set up yet. Ask whoever manages this hub to add one in
+      <a href="/admin">Settings</a>.
+    </div>
+
+    <main class="layout">
+      <section class="talk-panel">
+        <div class="dial-wrap">
+          <button id="dial-btn" class="dial" type="button" aria-label="Push to talk">
+            <span class="dial-ring"></span>
+            <span class="dial-icon">🎙</span>
+          </button>
+          <div class="vu-meter" id="vu-meter" aria-hidden="true">
+            <span></span><span></span><span></span><span></span><span></span>
+          </div>
+          <p class="dial-hint" id="dial-hint">Tap to talk, or type below</p>
+        </div>
+
+        <div class="transcript" id="transcript">
+          <div class="msg assistant">
+            <div class="msg-label">assistant</div>
+            <div class="msg-body">Hi! I'm listening whenever you need me — ask me anything, or type a question below.</div>
+          </div>
+        </div>
+
+        <form id="chat-form" class="chat-form" autocomplete="off">
+          <input id="chat-input" type="text" placeholder="Ask something…" maxlength="500">
+          <button type="submit">Send</button>
+        </form>
+
+        <label class="tts-toggle">
+          <input type="checkbox" id="tts-toggle">
+          Read replies aloud
+        </label>
+      </section>
+
+      <aside class="timers-panel">
+        <h2>Timers</h2>
+        <form id="timer-form" class="timer-form" autocomplete="off">
+          <input id="timer-label" type="text" placeholder="Label (e.g. Pasta)" maxlength="60">
+          <div class="timer-form-row">
+            <input id="timer-duration" type="number" min="1" max="360" placeholder="10" required>
+            <select id="timer-unit">
+              <option value="60">min</option>
+              <option value="1">sec</option>
+            </select>
+            <button type="submit">Set</button>
+          </div>
+        </form>
+        <div id="timers-list" class="timers-list"></div>
+      </aside>
+    </main>
+  </div>
+
+  <script src="/static/app.js"></script>
+</body>
+</html>
